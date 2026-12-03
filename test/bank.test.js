@@ -1,15 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import http from "node:http";
 import { createApp } from "../server/app.js";
 import { runTool } from "../server/advisor.js";
-import { openDb, DEMO_BALANCE } from "../server/db.js";
+import { createDb, DEMO_BALANCE } from "../server/db.js";
+import { openLocal } from "../server/local-db.js";
 import { annuityLoan, decliningLoan, deposit } from "../public/calc.js";
-
-const listen = (handler) => new Promise((resolve) => {
-  const server = http.createServer(handler).listen(0, "127.0.0.1", () =>
-    resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); server.close(); } }));
-});
 
 // Gemini o'rnidagi soxta mijoz: so'rovlarni yozib oladi, tayyor javobni bo'laklab beradi.
 async function setup(t, replies = []) {
@@ -22,18 +17,18 @@ async function setup(t, replies = []) {
       yield { candidates: [{ finishReason: stop }] };
     })();
   } } };
-  const db = openDb(":memory:");
+  const pg = await openLocal();
+  t.after(() => pg.close());
   const rates = async () => ({ date: "01.01.2026", items: [{ code: "USD", nominal: 1, rate: 12000, diff: 0 }] });
-  const app = await listen(createApp({ db, client, rates }));
-  t.after(() => { app.close(); db.close(); });
+  const app = createApp({ db: createDb(pg), client, rates });
 
   const visitor = () => {
     const jar = new Map();
     return async (path, body, method = body ? "POST" : "GET") => {
-      const res = await fetch(app.url + path, {
+      const res = await app.request(path, {
         method, body: body && JSON.stringify(body),
         headers: { "Content-Type": "application/json", cookie: [...jar].map((c) => c.join("=")).join("; ") },
-      });
+      }, { ip: "127.0.0.1" });
       for (const c of res.headers.getSetCookie()) { const [k, v] = c.split(";")[0].split("="); jar.set(k, v); }
       const raw = await res.text();
       const stream = res.headers.get("content-type").includes("ndjson");
@@ -74,10 +69,15 @@ test("o'tkazma: balans, takror so'rov va taqiqlar", async (t) => {
   assert.equal((await a("/api/me")).data.balance, DEMO_BALANCE - 300_000);
   assert.equal((await b("/api/me")).data.balance, DEMO_BALANCE + 300_000);
 
+  // Bir vaqtda yuborilgan o'tkazmalar balansdan oshib ketmaydi.
+  const racing = await Promise.all(["a", "b", "c"].map((k) => a("/api/transfer", { card, amount: 300_000, key: "poyga-kalit-" + k })));
+  assert.deepEqual(racing.map((r) => r.status).sort(), [200, 200, 400]);
+  assert.equal((await a("/api/me")).data.balance, DEMO_BALANCE - 900_000);
+
   for (const amount of [-5000, 0, 1500.5, "5000", 5_000_000]) {
     assert.equal((await a("/api/transfer", { card, amount, key: "boshqa-kalit" })).status, 400);
   }
-  assert.equal((await a("/api/me")).data.balance, DEMO_BALANCE - 300_000);
+  assert.equal((await a("/api/me")).data.balance, DEMO_BALANCE - 900_000);
   assert.equal((await visitor()("/api/login", { phone: "998901111111", password: "xato-parol" })).status, 401);
 });
 

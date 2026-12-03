@@ -1,8 +1,7 @@
 import { ApiError } from "@google/genai";
-import { readFileSync } from "node:fs";
 import { annuityLoan, decliningLoan, deposit } from "../public/calc.js";
+import products from "../public/products.json" with { type: "json" };
 
-const products = JSON.parse(readFileSync(new URL("../public/products.json", import.meta.url), "utf8"));
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const MAX_STEPS = 5;
 
