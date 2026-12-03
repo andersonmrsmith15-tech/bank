@@ -1,0 +1,11 @@
+{
+  "deposits": [
+    { "name": "Jamg'arma", "rate": 20, "minMonths": 12, "maxMonths": 24, "min": 500000, "note": "Muddatidan oldin yechilsa, foiz 5% bo'yicha qayta hisoblanadi" },
+    { "name": "Erkin", "rate": 15, "minMonths": 1, "maxMonths": 18, "min": 100000, "note": "Istalgan vaqtda to'ldirish va yechish mumkin" }
+  ],
+  "loans": [
+    { "name": "Iste'mol krediti", "rate": 27, "minMonths": 6, "maxMonths": 36, "max": 100000000, "note": "Garovsiz, rasmiy daromad talab qilinadi" },
+    { "name": "Avtokredit", "rate": 24, "minMonths": 12, "maxMonths": 60, "max": 400000000, "note": "Boshlang'ich to'lov 25%, avtomobil garovga olinadi" },
+    { "name": "Ipoteka", "rate": 19, "minMonths": 36, "maxMonths": 240, "max": 800000000, "note": "Boshlang'ich to'lov 26%, uy-joy garovga olinadi" }
+  ]
+}

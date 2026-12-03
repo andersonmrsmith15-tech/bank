@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namuna Bank</title>
+<meta name="description" content="Bank bo'yicha savollarga javob beradigan onlayn maslahatchi">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#maslahatchi">Namuna Bank</a>
+    <nav aria-label="Bo'limlar">
+      <a href="#maslahatchi">Maslahatchi</a>
+      <a href="#hisobim">Hisobim</a>
+      <a href="#kalkulyator">Kalkulyator</a>
+    </nav>
+  </div>
+  <div class="rates" id="rates" tabindex="0" role="region" aria-label="Markaziy bank kurslari" hidden></div>
+</header>
+
+<main>
+  <section id="view-maslahatchi" class="advisor">
+    <div class="thread" id="thread">
+      <div class="column">
+        <div id="welcome">
+          <h1>Bank bo'yicha savolingizni yozing</h1>
+          <p class="lead">Kredit, omonat, karta, valyuta, firibgarlik. Maslahatchi siz yozgan tilda javob beradi.</p>
+          <ul class="samples" id="samples">
+            <li><button type="button">50 million so'm kreditni 2 yilga olsam, oyiga qancha to'layman?</button></li>
+            <li><button type="button">Kartamdan ruxsatsiz pul yechildi, nima qilay?</button></li>
+            <li><button type="button">1 000 dollar bugun necha so'm?</button></li>
+            <li><button type="button">Kredit tarixim yomon bo'lsa, ipoteka olsa bo'ladimi?</button></li>
+          </ul>
+        </div>
+        <div id="messages" aria-live="polite" aria-busy="false"></div>
+      </div>
+    </div>
+    <form class="composer" id="ask">
+      <div class="column">
+        <div class="field">
+          <label class="sr" for="question">Savolingiz</label>
+          <textarea id="question" rows="1" maxlength="4000" placeholder="Savolingiz" required></textarea>
+          <button class="primary" id="send">Yuborish</button>
+        </div>
+        <p class="hint">Sun'iy intellekt xato qilishi mumkin. Savollar Google'ga yuboriladi: shaxsiy ma'lumot, karta raqami, PIN va SMS kodni yozmang.
+          <button type="button" class="link" id="clear" hidden>Suhbatni o'chirish</button></p>
+      </div>
+    </form>
+  </section>
+
+  <section id="view-hisobim" class="page" hidden>
+    <div id="guest" class="narrow" hidden>
+      <h1 id="auth-title">Hisobga kirish</h1>
+      <form id="auth" class="stack">
+        <label id="name-row" hidden>Ism va familiya<input id="name" name="name" autocomplete="name" maxlength="60"></label>
+        <label>Telefon raqami<input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required></label>
+        <label>Parol<input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="200" required></label>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" id="auth-submit">Kirish</button>
+      </form>
+      <p><button type="button" class="link" id="auth-switch">Hisob ochish</button></p>
+    </div>
+
+    <div id="account" hidden>
+      <div class="balance">
+        <div>
+          <p id="owner"></p>
+          <h1 id="balance"></h1>
+          <p class="card-number" id="card"></p>
+        </div>
+        <button type="button" id="logout">Chiqish</button>
+      </div>
+      <p class="notice">Bu sinov hisobi. Undagi pul haqiqiy emas.</p>
+      <div class="split">
+        <div>
+          <h2>Pul o'tkazish</h2>
+          <form id="transfer" class="stack">
+            <label>Qabul qiluvchi kartasi<input id="to-card" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="19" required></label>
+            <label>Summa, so'm<input id="amount" inputmode="numeric" autocomplete="off" placeholder="50 000" required></label>
+            <p class="error" role="alert" hidden></p>
+            <button class="primary" id="check">Davom etish</button>
+          </form>
+          <div id="confirm" class="stack" hidden>
+            <p id="confirm-text"></p>
+            <p class="error" role="alert" hidden></p>
+            <div class="row">
+              <button type="button" class="primary" id="confirm-yes">O'tkazish</button>
+              <button type="button" id="confirm-no">Ortga</button>
+            </div>
+          </div>
+          <p id="sent" role="status" class="success" hidden></p>
+        </div>
+        <div>
+          <h2>Amallar tarixi</h2>
+          <ul class="history" id="history"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-kalkulyator" class="page" hidden>
+    <h1>Kalkulyator</h1>
+    <p class="notice">Mahsulotlar va stavkalar namuna sifatida kiritilgan.</p>
+    <div class="split">
+      <form id="calc" class="stack">
+        <label>Mahsulot<select id="product"></select></label>
+        <p class="hint" id="product-note"></p>
+        <label>Summa, so'm<input id="calc-amount" inputmode="numeric" autocomplete="off" value="50 000 000"></label>
+        <label>Muddat, oy<input id="calc-months" type="number" value="24"></label>
+        <label><span id="method-label"></span><select id="method"></select></label>
+      </form>
+      <div class="result" aria-live="polite">
+        <p id="result-label"></p>
+        <p class="figure" id="result-main"></p>
+        <dl id="result-rows"></dl>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

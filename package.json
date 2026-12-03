@@ -1,0 +1,20 @@
+{
+  "name": "namuna-bank",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "dompurify": "^3.5.1",
+    "express": "^4.22.3",
+    "marked": "^18.4.0"
+  }
+}
